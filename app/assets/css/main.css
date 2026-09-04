@@ -1,0 +1,31 @@
+/* Tailwind 4 e Nuxt UI si importano dal CSS, non piu' dalle direttive @tailwind
+   della versione 3 ne' da un file tailwind.config.js. */
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Palette "Blue Camouflage" (schemecolor.com).
+   I sei colori originali sono ancorati alle tinte chiave della scala; le
+   sfumature intermedie sono interpolate per ottenere i livelli da 50 a 950
+   che Nuxt UI richiede.
+
+     100  #C1DBF2  Smooth Pastel Blue
+     400  #4C91CD  Young Boy Blue
+     600  #21659E  Arabian Sea       <- tinta principale
+     800  #123266  Royal Navy Blue
+     950  #112B4B  Blue Zodiac
+
+   Il bianco della palette (#FFFFFF) e' il fondo delle superfici e non
+   necessita di una voce propria. */
+@theme static {
+  --color-brand-50: #e9f2fa;
+  --color-brand-100: #c1dbf2;
+  --color-brand-200: #9ac3e6;
+  --color-brand-300: #74aada;
+  --color-brand-400: #4c91cd;
+  --color-brand-500: #367bb6;
+  --color-brand-600: #21659e;
+  --color-brand-700: #1a4c82;
+  --color-brand-800: #123266;
+  --color-brand-900: #122e58;
+  --color-brand-950: #112b4b;
+}
