@@ -4,7 +4,7 @@ Documento di lavoro. Ogni voce riporta il problema, come è stato verificato, la
 decisione presa e i passi concreti da eseguire. Va aggiornato man mano che i
 punti si chiudono.
 
-Ultimo aggiornamento: 15 novembre 2026.
+Ultimo aggiornamento: 15 novembre 2026 (sera).
 
 ---
 
@@ -147,6 +147,14 @@ segnala, la correzione spetta a chi lo segue. Lo stato si aggiorna man mano.
 | 4.3 | `video_url` accetta **`javascript:...`** (`z.string().url()` lo considera valido) | in un link verrebbe eseguito al click. Il frontend lo neutralizza (`urlSicuro` in `types/esercizio.ts`), ma il dato resta salvabile | **aperto** |
 | 4.4 | nessuna **rotta pubblica di salute** che tocchi il database | Supabase si è già congelato per inattività | **aperto**, prompt consegnato |
 | 4.5 | mancano gli endpoint per **attivare / sospendere un cliente** e per **cambiare password** | quelle schermate del piano non si possono realizzare | **aperto** |
+| 4.6 | `GET /api/users/me/training-profile?clientId=` risponde **403** per un cliente altrui, mentre `GET /api/users/:id` risponde **404** apposta | confrontando le due risposte un collaboratore può capire se un id esiste | **aperto**; il frontend non chiede il profilo di allenamento prima che il cliente sia confermato |
+| 4.7 | eliminando un esercizio usato nel diario il 409 dice "utilizzato in una o più **schede**" | messaggio impreciso | **aperto**; il frontend mostra un messaggio che copre anche il diario |
+| 4.8 | `PATCH /api/nutrition-plans/:id` cambia **solo il nome** | per correggere anche un grammo serve un piano nuovo | **aperto**; il frontend lo presenta come "nuova versione" |
+| 4.9 | `POST /api/nutrition-plans` **non è atomico** (archivia, poi inserisce piano, pasti e alimenti separatamente) | un errore a metà lascia il cliente con un piano incompleto | **aperto**; il frontend valida tutto prima di inviare |
+| 4.10 | le foto dei progressi le può eliminare **solo l'amministratore** | un cliente non può togliere una foto caricata per errore (diritto alla cancellazione) | **aperto**; il frontend lo dice al cliente |
+| 4.11 | il caricamento delle foto si fida del tipo dichiarato dal browser | rischio basso: il file viene servito come immagine | **aperto**; il frontend comunque ricodifica in JPEG e toglie i metadati GPS |
+| 4.12 | `PATCH /api/appuntamenti/:id` non accetta `null`; cambiando tipo da "altro" a un altro, `custom_type` resta | le note si svuotano solo con `""`; un dato vecchio resta nel database | **aperto**, innocuo per l'interfaccia |
+
 
 ### Dati di prova toccati dai collaudi del backend
 

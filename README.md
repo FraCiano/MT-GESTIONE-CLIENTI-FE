@@ -56,31 +56,43 @@ npm run dev
 
 ---
 
+## Cosa c'è nell'app
+
+| ruolo | sezioni |
+|---|---|
+| **Cliente** | home con i riepiloghi; misurazioni con foto e colori secondo l'obiettivo; la mia scheda (con "Fatto" e PDF); diario con andamento dei carichi; alimentazione; appuntamenti (con file per il calendario); libreria esercizi; profilo e consensi |
+| **Collaboratore** | home con l'agenda del giorno; i clienti che segue (profilo, misurazioni, diario in lettura, editor della scheda, piani alimentari, appuntamenti); agenda; gestione della libreria esercizi |
+| **Amministratore** | come il collaboratore, su tutti i clienti; in più assegna i collaboratori ed elimina i piani alimentari e le foto |
+
+---
+
 ## Utenti di prova
 
 Password uguale per tutti: `password123`.
 
-| email | ruolo | obiettivo | a cosa serve |
-|---|---|---|---|
-| `mario@markustank.com` | CLIENTE | MASSA | storico lungo (57 misurazioni), **solo schede archiviate** |
-| `cliente.dimagrimento@markustank.com` | CLIENTE | DIMAGRIMENTO | Sara Conti, 4 misurazioni, scheda full body (3 sessioni) |
-| `cliente.ricomposizione@markustank.com` | CLIENTE | RICOMPOSIZIONE | Paolo Galli, 4 misurazioni, scheda Upper / Lower |
-| `cliente.salute@markustank.com` | CLIENTE | SALUTE | Elena Marino, 4 misurazioni, scheda a 2 sessioni |
-| `cliente.performance@markustank.com` | CLIENTE | PERFORMANCE | Davide Costa, 4 misurazioni, scheda di forza |
-| `massimo@markustank.com` | CLIENTE | — | isolamento fra clienti; scheda attiva **senza sessioni** |
-| `giulia@markustank.com` | CLIENTE | — | cliente senza collaboratore |
-| `admin@markustank.com` | ADMIN | — | accesso completo |
-| `collaboratore@markustank.com` | COLLABORATOR | — | segue Mario |
-| `collaboratore2@markustank.com` | COLLABORATOR | — | non segue nessuno |
+| email | ruolo | a cosa serve |
+|---|---|---|
+| `mario@markustank.com` | CLIENTE | obiettivo MASSA, 57 misurazioni, **solo schede archiviate**, nessun piano alimentare, profilo da completare (manca l'altezza) |
+| `cliente.dimagrimento@markustank.com` | CLIENTE | Sara Conti, DIMAGRIMENTO: 4 misurazioni, scheda full body, diario breve, 4 appuntamenti (passati e futuri), piano ipocalorico |
+| `cliente.ricomposizione@markustank.com` | CLIENTE | Paolo Galli, RICOMPOSIZIONE: scheda Upper / Lower, **6 settimane di diario** (panca e squat: il grafico), 3 appuntamenti, piano con **valori nutrizionali mancanti** |
+| `cliente.salute@markustank.com` | CLIENTE | Elena Marino, SALUTE: scheda a 2 sessioni, un appuntamento passato, **mai usato il diario** |
+| `cliente.performance@markustank.com` | CLIENTE | Davide Costa, PERFORMANCE: scheda di forza e **nient'altro** (stati vuoti) |
+| `massimo@markustank.com` | CLIENTE | isolamento fra clienti; scheda attiva **senza sessioni** |
+| `giulia@markustank.com` | CLIENTE | **nessuna scheda e nessun piano**: è il cliente su cui provare le creazioni senza archiviare i dati di prova degli altri |
+| `admin@markustank.com` | ADMIN | accesso completo |
+| `collaboratore@markustank.com` | COLLABORATOR | Luca Verdi, segue Mario |
+| `collaboratore2@markustank.com` | COLLABORATOR | Marco Russo, non segue nessuno |
 
 Nei quattro clienti per obiettivo, l'ultima misurazione ha di proposito
-variazioni favorevoli e sfavorevoli: serve a vedere tutti i colori della
-regola in `app/types/misurazione.ts`.
+variazioni favorevoli e sfavorevoli, per vedere tutti i colori della regola
+in `app/types/misurazione.ts`.
 
 **Attenzione:** questi utenti sono inseriti con `id = aut_user_id`. Un account
 creato dalla registrazione pubblica oggi ha i due id diversi e non riesce a
-creare né a vedere misurazioni: è un difetto aperto del backend. Per i test usa
-gli utenti di questa tabella.
+creare né a vedere i propri dati: è un difetto aperto del backend
+(`Attention.md`, 4.2). Per i test usa gli utenti di questa tabella. Creando una
+scheda o un piano per un cliente che ne ha già uno attivo, quello viene
+archiviato e il backend non permette di riattivarlo: per le prove usa Giulia.
 
 ---
 
@@ -94,7 +106,9 @@ app/
   composables/    useApi: l'unico punto da cui passano le chiamate
   stores/         user (chi sei) e onboarding (risposte in corso)
   middleware/     auth.global: chi può stare su quale pagina
-  types/          tipi e logica pura condivisi, collaudabili senza montare nulla
+  types/          tipi e logica pura condivisi (misurazioni, scheda, editor,
+                  diario, appuntamenti, agenda, nutrizione…), collaudabili
+                  senza montare nulla
   assets/css/     main.css, con la palette
 ```
 
@@ -129,3 +143,10 @@ scheda portano un campo `order_index`: va usato per ordinarli prima di mostrarli
 
 **Responsive sempre.** Ogni schermata deve funzionare su telefono, tablet e
 computer, con i breakpoint standard di Tailwind.
+
+**Come si collauda una schermata.** Oltre a `npm run typecheck`: la logica
+pura con script contro il backend vero, e la pagina nel browser vero (Chrome
+senza interfaccia pilotato da Playwright), a 390px e 1280px, con il login
+dalla pagina, gli errori di console raccolti e le foto guardate. Molti difetti
+di queste settimane (layout mai applicato, grafico fuori dallo schermo, menu
+che restava aperto, avvisi che non sparivano) si sono visti solo così.
