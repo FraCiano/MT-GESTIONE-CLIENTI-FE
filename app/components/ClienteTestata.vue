@@ -29,7 +29,8 @@ const schede = computed(() => {
     .map(s => ({ ...s, active: s.to === base ? route.path === base : route.path.startsWith(s.to) }))
 })
 /** Le sottopagine già realizzate: le altre si aggiungono qui quando nascono. */
-const DISPONIBILI = ['Profilo', 'Misurazioni', 'Diario', 'Scheda', 'Appuntamenti']
+// Tutte le sottopagine sono realizzate: il filtro resta per aggiungerne altre in futuro.
+const DISPONIBILI = ['Profilo', 'Misurazioni', 'Diario', 'Scheda', 'Alimentazione', 'Appuntamenti']
 
 defineSlots<{ default: (p: { cliente: ClienteDettaglio }) => unknown }>()
 </script>
