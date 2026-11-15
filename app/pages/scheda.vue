@@ -292,6 +292,18 @@ const data = (iso: string | null) => (iso ? formatoData.format(new Date(iso)) : 
                     Recupero {{ formattaRecupero(e.rest_seconds) }}
                   </p>
                   <p v-if="e.notes" class="text-sm text-muted italic">{{ e.notes }}</p>
+                  <!-- Registra nel diario con l'esercizio già scelto e collegato a
+                       questa riga della scheda; dopo il salvataggio si torna qui. -->
+                  <UButton
+                    v-if="inUso && e.mt_exercises"
+                    :to="{ path: '/diario/nuovo', query: { esercizio: e.exercise_id, rigaScheda: e.id, scheda: scheda.id, da: 'scheda' } }"
+                    size="sm"
+                    variant="soft"
+                    icon="i-lucide-notebook-pen"
+                    class="mt-1"
+                  >
+                    Registra
+                  </UButton>
                 </div>
                 <UCheckbox
                   v-if="inUso"
