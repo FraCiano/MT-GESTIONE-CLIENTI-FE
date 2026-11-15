@@ -58,6 +58,16 @@ export const CAMPI_MISURA: readonly CampoMisura[] = [
   { chiave: 'right_thigh_cm', label: 'Coscia destra', breve: 'Coscia dx', unita: 'cm', segnaposto: '55', min: 20, max: 150 },
 ]
 
+/** 70.9 -> "70,9": i numeri si mostrano con la virgola, come si scrivono in Italia. */
+export function numeroIt(n: number): string {
+  return new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(n)
+}
+
+/** Una variazione con il segno davanti: +0,4 / -0,8 / 0. */
+export function variazioneIt(n: number): string {
+  return n > 0 ? `+${numeroIt(n)}` : numeroIt(n)
+}
+
 /** Quello che può uscire da un <input type="number"> prima di essere ripulito. */
 type ValoreGrezzo = number | string | null | undefined
 

@@ -9,7 +9,7 @@
  * delle richieste.
  */
 import type { Esercizio } from './esercizio'
-import { giornoInIso, isoInGiorno, oggiInGiorno } from './misurazione'
+import { giornoInIso, isoInGiorno, numeroIt, oggiInGiorno } from './misurazione'
 
 /** Una riga di mt_workout_logs, come la restituisce il backend. */
 export type VoceDiario = {
@@ -118,9 +118,7 @@ export function riassuntoVoce(v: Pick<VoceDiario, 'sets_done' | 'reps_done' | 'w
 }
 
 /** 62.5 -> "62,5"; 60 -> "60". */
-export function formattaCarico(kg: number): string {
-  return new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(kg)
-}
+export const formattaCarico = numeroIt
 
 // ── Modulo: validazione e corpo delle richieste ─────────────
 

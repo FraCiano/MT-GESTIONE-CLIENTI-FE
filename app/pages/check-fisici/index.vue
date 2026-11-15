@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CheckFisico } from '~/types/misurazione'
-import { CAMPI_MISURA, coloreVariazione } from '~/types/misurazione'
+import { CAMPI_MISURA, coloreVariazione, numeroIt, variazioneIt } from '~/types/misurazione'
 
 definePageMeta({ layout: 'app', titolo: 'Le mie misurazioni' })
 
@@ -112,21 +112,21 @@ function circonferenze(c: CheckFisico) {
             <p class="font-medium text-highlighted">{{ dataLeggibile(c.recorded_at) }}</p>
 
             <div v-if="c.weight != null" class="flex items-center gap-2">
-              <span class="text-lg font-semibold text-primary">{{ c.weight }} kg</span>
+              <span class="text-lg font-semibold text-primary">{{ numeroIt(c.weight) }} kg</span>
               <UBadge
                 v-if="variazionePeso(i) !== null"
                 :color="coloreVariazione('weight', variazionePeso(i), user.obiettivo)"
                 variant="subtle"
                 size="sm"
               >
-                {{ variazionePeso(i)! > 0 ? '+' : '' }}{{ variazionePeso(i) }} kg
+                {{ variazioneIt(variazionePeso(i)!) }} kg
               </UBadge>
             </div>
           </div>
 
           <div v-if="circonferenze(c).length" class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             <span v-for="m in circonferenze(c)" :key="m.label">
-              {{ m.label }} <span class="font-medium text-highlighted">{{ m.valore }} cm</span>
+              {{ m.label }} <span class="font-medium text-highlighted">{{ numeroIt(m.valore) }} cm</span>
             </span>
           </div>
 

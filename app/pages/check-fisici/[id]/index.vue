@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CheckFisico, ColoreVariazione } from '~/types/misurazione'
-import { CAMPI_MISURA, NOMI_OBIETTIVO, coloreVariazione } from '~/types/misurazione'
+import { CAMPI_MISURA, NOMI_OBIETTIVO, coloreVariazione, numeroIt, variazioneIt } from '~/types/misurazione'
 
 definePageMeta({ layout: 'app', titolo: 'Dettaglio misurazione' })
 
@@ -227,7 +227,7 @@ async function elimina() {
         <UPageCard v-for="m in misureRilevate" :key="m.chiave">
           <p class="text-sm text-muted">{{ m.breve }}</p>
           <p class="mt-1 text-2xl font-semibold text-highlighted">
-            {{ m.valore }}<span class="ml-1 text-base font-normal text-muted">{{ m.unita }}</span>
+            {{ numeroIt(m.valore) }}<span class="ml-1 text-base font-normal text-muted">{{ m.unita }}</span>
           </p>
 
           <!-- Il colore dipende dall'obiettivo del cliente: in massa un chilo
@@ -247,7 +247,7 @@ async function elimina() {
                 class="size-4 shrink-0"
               />
               <span>
-                {{ m.variazione > 0 ? '+' : '' }}{{ m.variazione }} {{ m.unita }}
+                {{ variazioneIt(m.variazione) }} {{ m.unita }}
               </span>
             </template>
           </div>
