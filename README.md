@@ -62,12 +62,12 @@ Password uguale per tutti: `password123`.
 
 | email | ruolo | obiettivo | a cosa serve |
 |---|---|---|---|
-| `mario@markustank.com` | CLIENTE | MASSA | storico lungo (57 misurazioni), schede |
-| `cliente.dimagrimento@markustank.com` | CLIENTE | DIMAGRIMENTO | Sara Conti, 4 misurazioni settimanali |
-| `cliente.ricomposizione@markustank.com` | CLIENTE | RICOMPOSIZIONE | Paolo Galli, 4 misurazioni settimanali |
-| `cliente.salute@markustank.com` | CLIENTE | SALUTE | Elena Marino, 4 misurazioni settimanali |
-| `cliente.performance@markustank.com` | CLIENTE | PERFORMANCE | Davide Costa, 4 misurazioni settimanali |
-| `massimo@markustank.com` | CLIENTE | — | verifica dell'isolamento fra clienti |
+| `mario@markustank.com` | CLIENTE | MASSA | storico lungo (57 misurazioni), **solo schede archiviate** |
+| `cliente.dimagrimento@markustank.com` | CLIENTE | DIMAGRIMENTO | Sara Conti, 4 misurazioni, scheda full body (3 sessioni) |
+| `cliente.ricomposizione@markustank.com` | CLIENTE | RICOMPOSIZIONE | Paolo Galli, 4 misurazioni, scheda Upper / Lower |
+| `cliente.salute@markustank.com` | CLIENTE | SALUTE | Elena Marino, 4 misurazioni, scheda a 2 sessioni |
+| `cliente.performance@markustank.com` | CLIENTE | PERFORMANCE | Davide Costa, 4 misurazioni, scheda di forza |
+| `massimo@markustank.com` | CLIENTE | — | isolamento fra clienti; scheda attiva **senza sessioni** |
 | `giulia@markustank.com` | CLIENTE | — | cliente senza collaboratore |
 | `admin@markustank.com` | ADMIN | — | accesso completo |
 | `collaboratore@markustank.com` | COLLABORATOR | — | segue Mario |

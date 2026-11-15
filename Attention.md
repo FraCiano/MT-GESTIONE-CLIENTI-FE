@@ -4,7 +4,7 @@ Documento di lavoro. Ogni voce riporta il problema, come è stato verificato, la
 decisione presa e i passi concreti da eseguire. Va aggiornato man mano che i
 punti si chiudono.
 
-Ultimo aggiornamento: 24 agosto 2026.
+Ultimo aggiornamento: 15 novembre 2026.
 
 ---
 
@@ -77,7 +77,11 @@ utente: andrà creato.
 
 ---
 
-## 2. Nessun endpoint elenca gli utenti
+## 2. Nessun endpoint elenca gli utenti — CHIUSO
+
+> **Chiuso a novembre 2026.** Esistono `GET /api/users`, `GET /api/users/:id` e
+> `PATCH /api/users/:id/collaborator` (commit `b1d10dd1` del backend). Il testo
+> sotto resta come storia della decisione.
 
 ### Il problema
 
@@ -128,3 +132,26 @@ a quanto scritto nei piani di apprendimento:
 - **"Entrambi gli health sono stati eliminati"** — i due `ping` esistono, ma
   sono protetti da autenticazione e **non toccano il database**: non servono né
   da controllo di stato né da keep-alive per Supabase.
+
+---
+
+## 4. Difetti del backend trovati lavorando sul frontend (novembre 2026)
+
+Tutti verificati con richieste vere. Il backend non è area del frontend: qui si
+segnala, la correzione spetta a chi lo segue. Lo stato si aggiorna man mano.
+
+| # | difetto | effetto | stato |
+|---|---|---|---|
+| 4.1 | il middleware rispondeva **401 al preflight `OPTIONS`** | dal browser falliva ogni chiamata con il token: "Impossibile raggiungere il backend" | **corretto** in `ef506be5` |
+| 4.2 | **id di sessione sbagliato**: `profile.id` contiene l'id di autenticazione, ma le chiavi esterne puntano a `mt_users.id` | chi si registra dall'app non può creare né vedere misurazioni, schede, appuntamenti (500 o elenchi vuoti). Gli utenti di prova non lo rivelano perché hanno i due id uguali | **aperto**, prompt consegnato |
+| 4.3 | `video_url` accetta **`javascript:...`** (`z.string().url()` lo considera valido) | in un link verrebbe eseguito al click. Il frontend lo neutralizza (`urlSicuro` in `types/esercizio.ts`), ma il dato resta salvabile | **aperto** |
+| 4.4 | nessuna **rotta pubblica di salute** che tocchi il database | Supabase si è già congelato per inattività | **aperto**, prompt consegnato |
+| 4.5 | mancano gli endpoint per **attivare / sospendere un cliente** e per **cambiare password** | quelle schermate del piano non si possono realizzare | **aperto** |
+
+### Dati di prova toccati dai collaudi del backend
+
+La "Scheda Massa" di Mario risulta archiviata il 1 novembre 2026 alle 16:09,
+durante una sessione di collaudo del backend: una prova ha probabilmente creato
+e poi cancellato una scheda nuova, archiviando quella esistente. Per decisione
+di Francesco Mario resta così; le schede attive di prova sono sui quattro
+clienti per obiettivo (vedi README).
