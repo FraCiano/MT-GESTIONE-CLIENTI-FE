@@ -15,6 +15,20 @@ const route = useRoute()
 const { api } = useApi()
 
 const id = computed(() => String(route.params.id))
+const user = useUserStore()
+
+/**
+ * Il trainer apre lo storico di un cliente con ?cliente=<id>: in sola
+ * lettura, perché correggere gli allenamenti registrati da un cliente non è
+ * compito suo. Per un cliente il parametro si ignora.
+ */
+const cliente = computed(() => {
+  if (user.isClient) return null
+  const v = route.query.cliente
+  return (Array.isArray(v) ? v[0] : v) || null
+})
+const modificabile = computed(() => cliente.value === null)
+const indietro = computed(() => (cliente.value ? `/clienti/${cliente.value}/diario` : '/diario'))
 const esercizio = ref<Esercizio | null>(null)
 const voci = ref<VoceDiario[]>([])
 const caricamento = ref(true)
@@ -25,7 +39,7 @@ async function carica() {
   errore.value = null
   try {
     const [elenco, scheda] = await Promise.all([
-      api<VoceDiario[]>(`/api/workout-logs?exerciseId=${encodeURIComponent(id.value)}`),
+      api<VoceDiario[]>(`/api/workout-logs?exerciseId=${encodeURIComponent(id.value)}${cliente.value ? `&clientId=${encodeURIComponent(cliente.value)}` : ''}`),
       // L'esercizio può essere stato tolto dalla libreria: lo storico resta
       // valido lo stesso, e la pagina lo mostra con un nome di ripiego.
       api<Esercizio>(`/api/exercises/${encodeURIComponent(id.value)}`).catch(() => null),
@@ -80,7 +94,7 @@ const finestraAperta = computed({
 
 <template>
   <div class="space-y-4">
-    <UButton to="/diario" variant="link" color="neutral" icon="i-lucide-arrow-left" class="-ml-2.5">
+    <UButton :to="indietro" variant="link" color="neutral" icon="i-lucide-arrow-left" class="-ml-2.5">
       Diario
     </UButton>
 
@@ -96,7 +110,7 @@ const finestraAperta = computed({
             Come si esegue
           </ULink>
         </div>
-        <UButton :to="`/diario/nuovo?esercizio=${encodeURIComponent(id)}`" icon="i-lucide-plus" class="shrink-0 self-start">
+        <UButton v-if="modificabile" :to="`/diario/nuovo?esercizio=${encodeURIComponent(id)}`" icon="i-lucide-plus" class="shrink-0 self-start">
           Registra di nuovo
         </UButton>
       </div>
@@ -143,7 +157,7 @@ const finestraAperta = computed({
                 </p>
                 <p v-if="v.notes" class="text-sm text-muted italic">{{ v.notes }}</p>
               </div>
-              <div class="flex shrink-0 gap-1">
+              <div v-if="modificabile" class="flex shrink-0 gap-1">
                 <UButton
                   :to="`/diario/${v.id}/modifica`"
                   icon="i-lucide-pencil"

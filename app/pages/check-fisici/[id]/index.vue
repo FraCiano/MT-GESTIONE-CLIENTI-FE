@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CheckFisico, ColoreVariazione } from '~/types/misurazione'
+import type { CheckFisico, ColoreVariazione, Obiettivo } from '~/types/misurazione'
 import { CAMPI_MISURA, NOMI_OBIETTIVO, coloreVariazione, numeroIt, variazioneIt } from '~/types/misurazione'
 
 definePageMeta({ layout: 'app', titolo: 'Dettaglio misurazione' })
@@ -89,15 +89,25 @@ onMounted(() => {
   user.caricaObiettivo()
 })
 
+/** La misurazione è dell'utente collegato, o di un cliente aperto dal trainer? */
+const proprie = computed(() => check.value?.client_id === user.profile?.id)
+
 /**
- * L'obiettivo da usare per leggere le variazioni.
- * Vale solo sui propri dati: l'unico obiettivo che conosciamo e' quello
- * dell'utente collegato, non quello di un cliente aperto da un amministratore.
- * In quel caso resta null e le variazioni non vengono colorate.
+ * L'obiettivo con cui leggere le variazioni: il proprio per il cliente,
+ * quello del cliente per il trainer (letto dal suo profilo).
  */
-const obiettivo = computed(() =>
-  check.value?.client_id === user.profile?.id ? user.obiettivo : null,
-)
+const obiettivoCliente = ref<Obiettivo | null>(null)
+watch(() => check.value?.client_id, async (c) => {
+  if (!c || proprie.value) return
+  try {
+    obiettivoCliente.value = (await api<{ lifestyle_goal: Obiettivo | null }>(`/api/users/${encodeURIComponent(c)}`)).lifestyle_goal
+  }
+  catch { obiettivoCliente.value = null }
+})
+const obiettivo = computed(() => (proprie.value ? user.obiettivo : obiettivoCliente.value))
+
+/** Dove si torna: il cliente al suo elenco, il trainer alle misurazioni del cliente. */
+const elenco = computed(() => (check.value && !proprie.value ? `/clienti/${check.value.client_id}/misurazioni` : '/check-fisici'))
 
 const CLASSI_COLORE: Record<ColoreVariazione, string> = {
   success: 'text-success',
@@ -161,7 +171,7 @@ async function elimina() {
   try {
     await api(`/api/physical-checks/${route.params.id}`, { method: 'DELETE' })
     // Il ritorno all'elenco è la conferma: la misurazione non c'è più.
-    await navigateTo('/check-fisici')
+    await navigateTo(elenco.value)
   }
   catch (err) {
     erroreCancellazione.value = (err as Error).message
@@ -175,7 +185,7 @@ async function elimina() {
 <template>
   <div class="space-y-6">
     <UButton
-      to="/check-fisici"
+      :to="elenco"
       variant="link"
       color="neutral"
       icon="i-lucide-arrow-left"
@@ -192,7 +202,7 @@ async function elimina() {
       titolo="Misurazione non trovata"
       descrizione="Il collegamento potrebbe essere vecchio, oppure la misurazione è stata cancellata."
     >
-      <UButton to="/check-fisici" icon="i-lucide-arrow-left">
+      <UButton :to="elenco" icon="i-lucide-arrow-left">
         Torna all'elenco
       </UButton>
     </StatoVuoto>
@@ -218,7 +228,7 @@ async function elimina() {
           </template>
         </p>
         <p v-if="obiettivo" class="mt-2 text-xs text-dimmed">
-          I colori leggono le variazioni in base al tuo obiettivo:
+          I colori leggono le variazioni in base {{ proprie ? 'al tuo obiettivo' : "all'obiettivo del cliente" }}:
           {{ NOMI_OBIETTIVO[obiettivo] }}.
         </p>
       </UPageCard>
