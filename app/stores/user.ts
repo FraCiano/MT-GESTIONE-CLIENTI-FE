@@ -115,17 +115,49 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  /**
+   * Dice se il profilo di allenamento e' gia' stato compilato.
+   *   true  -> completo
+   *   false -> da completare
+   *   null  -> non lo sappiamo (endpoint non ancora disponibile)
+   *
+   * Il criterio e' la presenza dell'altezza: si valorizza solo durante
+   * l'onboarding, quindi se c'e' l'onboarding e' stato fatto. Cosi' evitiamo
+   * di chiedere al backend una colonna in piu' solo per ricordarcelo.
+   */
+  const profiloCompleto = ref<boolean | null>(null)
+
+  async function verificaProfiloCompleto() {
+    const { api, token } = useApi()
+    if (!token.value) {
+      profiloCompleto.value = null
+      return null
+    }
+
+    try {
+      const dati = await api<{ height: number | null }>('/api/users/me')
+      profiloCompleto.value = dati.height !== null && dati.height !== undefined
+    }
+    catch {
+      // L'endpoint non esiste ancora: restiamo nel dubbio invece di dare una
+      // risposta sbagliata.
+      profiloCompleto.value = null
+    }
+    return profiloCompleto.value
+  }
+
   /** Cancella token e profilo, e riporta al login. */
   async function logout() {
     const { token } = useApi()
     token.value = null
     profile.value = null
+    profiloCompleto.value = null
     await navigateTo('/login')
   }
 
   return {
-    profile, loading,
+    profile, loading, profiloCompleto,
     isLoggedIn, role, isAdmin, isCollaborator, isClient,
-    login, fetchMe, logout,
+    login, fetchMe, logout, verificaProfiloCompleto,
   }
 })

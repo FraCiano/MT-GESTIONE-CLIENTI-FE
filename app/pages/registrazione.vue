@@ -7,6 +7,7 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 // in un onboarding successivo al primo accesso: il backend oggi li ignora e
 // non ha dove metterli. Vedi Attention.md, punto 1.
 const { raw } = useApi()
+const user = useUserStore()
 
 const oggi = new Date().toISOString().slice(0, 10)
 
@@ -52,17 +53,31 @@ async function onSubmit(event: FormSubmitEvent<SignupSchema>) {
       method: 'POST',
       body: event.data,
     })
-
-    done.value = true
   }
   catch (err) {
     // Il composable ha gia' tradotto l'errore in un messaggio leggibile.
     errorMessage.value = (err as Error).message
+    loading.value = false
+    return
+  }
+
+  // Account creato. Il signup non restituisce alcun token, quindi si esegue
+  // l'accesso con le stesse credenziali appena usate: cosi' si arriva
+  // all'onboarding senza chiedere di digitarle una seconda volta.
+  try {
+    await user.login(event.data.email, event.data.password)
+    await navigateTo('/onboarding')
+  }
+  catch {
+    // L'account esiste comunque: si mostra la conferma e si rimanda
+    // all'accesso manuale.
+    done.value = true
   }
   finally {
     loading.value = false
   }
 }
+
 </script>
 
 <template>
