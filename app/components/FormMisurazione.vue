@@ -54,6 +54,10 @@ const valori = ref<Partial<Record<ChiaveMisura, number | string>>>(
 
 const problemi = ref<string[]>([])
 
+// Un avviso vale per i valori con cui è nato: appena l'utente corregge un
+// campo sparisce, altrimenti sembrerebbe che l'errore ci sia ancora.
+watch([giorno, note, valori], () => { problemi.value = [] }, { deep: true })
+
 /** Il massimo dell'input data: una misurazione nel futuro non esiste. */
 const oggi = oggiInGiorno()
 
