@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CAMPI_MISURA, misureValorizzate } from '~/types/misurazione'
+
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
@@ -8,16 +10,6 @@ const r = onboarding.risposte
 // Altezza e peso finiscono in due posti diversi: l'altezza è un dato
 // anagrafico e sta in mt_users, il peso è una misurazione nel tempo e sta in
 // mt_physical_checks insieme alle circonferenze.
-const misure = [
-  { chiave: 'weight', label: 'Peso', unita: 'kg', segnaposto: '75' },
-  { chiave: 'chest', label: 'Torace', unita: 'cm', segnaposto: '100' },
-  { chiave: 'waist', label: 'Vita', unita: 'cm', segnaposto: '82' },
-  { chiave: 'hips', label: 'Fianchi', unita: 'cm', segnaposto: '95' },
-  { chiave: 'left_arm_cm', label: 'Braccio sinistro', unita: 'cm', segnaposto: '35' },
-  { chiave: 'right_arm_cm', label: 'Braccio destro', unita: 'cm', segnaposto: '35' },
-  { chiave: 'left_thigh_cm', label: 'Coscia sinistra', unita: 'cm', segnaposto: '55' },
-  { chiave: 'right_thigh_cm', label: 'Coscia destra', unita: 'cm', segnaposto: '55' },
-] as const
 
 function avanti() {
   onboarding.salvaEProsegui([
@@ -29,9 +21,11 @@ function avanti() {
         left_arm_cm: r.left_arm_cm, right_arm_cm: r.right_arm_cm,
         left_thigh_cm: r.left_thigh_cm, right_thigh_cm: r.right_thigh_cm,
       }
-      const valorizzate = Object.entries(misurazioni)
-        .filter(([, v]) => v !== undefined)
-      if (valorizzate.length === 0 || !user.profile) return
+      // misureValorizzate scarta anche le stringhe vuote, che un campo
+      // svuotato lascia al posto di undefined: spedirle farebbe fallire la
+      // richiesta con un 400, perche' il backend pretende z.number().
+      const valorizzate = misureValorizzate(misurazioni)
+      if (Object.keys(valorizzate).length === 0 || !user.profile) return
 
       const { api } = useApi()
       await api('/api/physical-checks', {
@@ -39,7 +33,7 @@ function avanti() {
         body: {
           client_id: user.profile.id,
           recorded_at: new Date().toISOString(),
-          ...Object.fromEntries(valorizzate),
+          ...valorizzate,
         },
       })
     },
@@ -66,7 +60,7 @@ function avanti() {
       <USeparator label="Misurazioni di oggi" />
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <UFormField v-for="m in misure" :key="m.chiave" :label="m.label">
+        <UFormField v-for="m in CAMPI_MISURA" :key="m.chiave" :label="m.label">
           <UInput
             v-model="r[m.chiave]"
             type="number"

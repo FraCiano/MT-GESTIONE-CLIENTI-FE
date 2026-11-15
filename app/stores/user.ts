@@ -1,3 +1,5 @@
+import type { Obiettivo } from '~/types/misurazione'
+
 /**
  * Store dell'utente collegato.
  *
@@ -127,6 +129,16 @@ export const useUserStore = defineStore('user', () => {
    */
   const profiloCompleto = ref<boolean | null>(null)
 
+  /**
+   * L'obiettivo del cliente (lifestyle_goal). Serve a leggere le variazioni
+   * delle misurazioni: per chi mette massa un chilo in piu' e' un progresso,
+   * per chi dimagrisce e' il contrario. Arriva dalla stessa richiesta che
+   * verifica il profilo, quindi non costa una chiamata in piu'.
+   */
+  const obiettivo = ref<Obiettivo | null>(null)
+  /** Distinto da obiettivo === null, che e' un esito legittimo (non impostato). */
+  const obiettivoCaricato = ref(false)
+
   async function verificaProfiloCompleto() {
     const { api, token } = useApi()
     if (!token.value) {
@@ -135,8 +147,10 @@ export const useUserStore = defineStore('user', () => {
     }
 
     try {
-      const dati = await api<{ height: number | null }>('/api/users/me')
+      const dati = await api<{ height: number | null, lifestyle_goal: Obiettivo | null }>('/api/users/me')
       profiloCompleto.value = dati.height !== null && dati.height !== undefined
+      obiettivo.value = dati.lifestyle_goal ?? null
+      obiettivoCaricato.value = true
     }
     catch {
       // L'endpoint non esiste ancora: restiamo nel dubbio invece di dare una
@@ -146,18 +160,29 @@ export const useUserStore = defineStore('user', () => {
     return profiloCompleto.value
   }
 
+  /**
+   * Carica l'obiettivo una volta sola. Le pagine che colorano le variazioni lo
+   * chiamano senza preoccuparsi se qualcun altro l'ha gia' fatto.
+   */
+  async function caricaObiettivo() {
+    if (!obiettivoCaricato.value) await verificaProfiloCompleto()
+    return obiettivo.value
+  }
+
   /** Cancella token e profilo, e riporta al login. */
   async function logout() {
     const { token } = useApi()
     token.value = null
     profile.value = null
     profiloCompleto.value = null
+    obiettivo.value = null
+    obiettivoCaricato.value = false
     await navigateTo('/login')
   }
 
   return {
-    profile, loading, profiloCompleto,
+    profile, loading, profiloCompleto, obiettivo,
     isLoggedIn, role, isAdmin, isCollaborator, isClient,
-    login, fetchMe, logout, verificaProfiloCompleto,
+    login, fetchMe, logout, verificaProfiloCompleto, caricaObiettivo,
   }
 })
