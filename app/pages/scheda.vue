@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SchedaCompleta, SchedaRiepilogo } from '~/types/scheda'
 import {
-  etichettaSessione, formattaRecupero, nomeFilePdf, nomeGiorno, ordinaScheda, quando,
+  etichettaSessione, formattaRecupero, nomeGiorno, ordinaScheda, quando,
   schedaAttiva, schedeArchiviate, sessioneSuggerita,
 } from '~/types/scheda'
 import { oggiInGiorno } from '~/types/misurazione'
@@ -19,7 +19,7 @@ definePageMeta({ layout: 'app', titolo: 'La mia scheda' })
  * risponde 403 e la pagina lo dice senza proporre un inutile "Riprova".
  */
 const route = useRoute()
-const { api, raw } = useApi()
+const { api } = useApi()
 
 const elenco = ref<SchedaRiepilogo[]>([])
 const scheda = ref<SchedaCompleta | null>(null)
@@ -114,37 +114,9 @@ function alternaFatto(id: string) {
 
 const quantiFatti = computed(() => esercizi.value.filter(e => fatti.value.has(e.id)).length)
 
-// ── PDF ─────────────────────────────────────────────────────
-// Un semplice link non basta: la rotta vuole il token nell'header
-// Authorization, che il browser non allega ai link. Si scarica il file con il
-// token e lo si consegna al browser come se fosse un download.
-const pdfInCorso = ref(false)
-const errorePdf = ref<string | null>(null)
-
-async function scaricaPdf() {
-  if (!scheda.value) return
-  pdfInCorso.value = true
-  errorePdf.value = null
-  try {
-    const risposta = await raw<Blob>(`/api/workout-plans/${scheda.value.id}/pdf`, {
-      responseType: 'blob',
-      timeout: 30_000,
-    })
-    const url = URL.createObjectURL(risposta._data as Blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = nomeFilePdf(scheda.value.name)
-    link.click()
-    // Si libera la memoria dopo che il browser ha preso in carico il file.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  }
-  catch (err) {
-    errorePdf.value = (err as Error).message
-  }
-  finally {
-    pdfInCorso.value = false
-  }
-}
+// Il download del PDF sta in usePdfScheda, condiviso con la pagina del trainer.
+const { pdfInCorso, errorePdf, scaricaPdf: scaricaPdfDi } = usePdfScheda()
+function scaricaPdf() { if (scheda.value) scaricaPdfDi(scheda.value) }
 
 const formatoData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
 const data = (iso: string | null) => (iso ? formatoData.format(new Date(iso)) : '')

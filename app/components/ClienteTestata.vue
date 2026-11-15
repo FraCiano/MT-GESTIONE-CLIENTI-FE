@@ -29,7 +29,7 @@ const schede = computed(() => {
     .map(s => ({ ...s, active: s.to === base ? route.path === base : route.path.startsWith(s.to) }))
 })
 /** Le sottopagine già realizzate: le altre si aggiungono qui quando nascono. */
-const DISPONIBILI = ['Profilo', 'Misurazioni', 'Diario']
+const DISPONIBILI = ['Profilo', 'Misurazioni', 'Diario', 'Scheda']
 
 defineSlots<{ default: (p: { cliente: ClienteDettaglio }) => unknown }>()
 </script>
@@ -70,6 +70,7 @@ defineSlots<{ default: (p: { cliente: ClienteDettaglio }) => unknown }>()
         v-if="schede.length > 1"
         :items="schede"
         class="-mx-1 overflow-x-auto border-b border-default"
+        :ui="{ list: 'min-w-max', linkLabel: 'overflow-visible whitespace-nowrap' }"
         aria-label="Sezioni del cliente"
       />
 
