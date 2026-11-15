@@ -18,6 +18,7 @@ const vociCliente: Voce[] = [
   { label: 'Le mie misurazioni', icon: 'i-lucide-ruler', to: '/check-fisici' },
   { label: 'La mia scheda', icon: 'i-lucide-clipboard-list', to: '/scheda' },
   { label: 'Diario', icon: 'i-lucide-notebook-pen', to: '/diario' },
+  { label: 'Alimentazione', icon: 'i-lucide-apple', to: '/nutrizione' },
   { label: 'Appuntamenti', icon: 'i-lucide-calendar-days', to: '/appuntamenti' },
   { label: 'Esercizi', icon: 'i-lucide-dumbbell', to: '/esercizi' },
 ]

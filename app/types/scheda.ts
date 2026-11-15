@@ -4,6 +4,7 @@
  * oggi. La usano la pagina del cliente e, più avanti, l'editor del PT.
  */
 import type { Esercizio } from './esercizio'
+import { archiviati, attivo } from './archivio'
 
 /** Una riga di mt_workout_plans, come arriva dall'elenco. */
 export type SchedaRiepilogo = {
@@ -61,17 +62,11 @@ export function ordinaScheda(scheda: SchedaCompleta): SchedaCompleta {
   }
 }
 
-/** La scheda da mostrare: quella attiva, oppure nessuna. */
-export function schedaAttiva(schede: readonly SchedaRiepilogo[]): SchedaRiepilogo | null {
-  return schede.find(s => s.status === 'active') ?? null
-}
+/** La scheda da mostrare: quella attiva, oppure nessuna. Logica comune in archivio.ts. */
+export const schedaAttiva = attivo<SchedaRiepilogo>
 
 /** Le archiviate, dalla più recente. */
-export function schedeArchiviate(schede: readonly SchedaRiepilogo[]): SchedaRiepilogo[] {
-  return schede
-    .filter(s => s.status === 'archived')
-    .sort((a, b) => (b.archived_at ?? b.created_at).localeCompare(a.archived_at ?? a.created_at))
-}
+export const schedeArchiviate = archiviati<SchedaRiepilogo>
 
 // ── Giorni della settimana ──────────────────────────────────
 
