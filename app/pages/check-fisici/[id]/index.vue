@@ -262,6 +262,15 @@ async function elimina() {
         <p class="text-sm whitespace-pre-line">{{ check.notes }}</p>
       </UPageCard>
 
+      <!-- Le foto le carica il cliente sulle proprie misurazioni; eliminarle
+           può solo l'amministratore (limite del backend). -->
+      <FotoProgressi
+        :check-id="check.id"
+        :client-id="user.isClient ? null : check.client_id"
+        :puo-caricare="user.isClient && check.client_id === user.profile?.id"
+        :puo-eliminare="user.isAdmin"
+      />
+
       <USeparator />
 
       <div class="flex flex-col gap-3 sm:flex-row">
