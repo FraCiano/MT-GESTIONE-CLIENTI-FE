@@ -24,7 +24,14 @@ const ROTTE_PUBBLICHE = ['/login', '/registrazione']
 const ROTTE_PER_RUOLO: Record<string, UserRole[]> = {
   '/clienti': ['ADMIN', 'COLLABORATOR'],
   '/agenda': ['ADMIN', 'COLLABORATOR'],
+  '/esercizi/nuovo': ['ADMIN', 'COLLABORATOR'],
 }
+
+// Pagine riservate che non si riconoscono da un prefisso, perché in mezzo
+// c'è un identificativo: /esercizi/<id> è per tutti, /esercizi/<id>/modifica no.
+const PERCORSI_PER_RUOLO: { percorso: RegExp, ruoli: UserRole[] }[] = [
+  { percorso: /^\/esercizi\/[^/]+\/modifica\/?$/, ruoli: ['ADMIN', 'COLLABORATOR'] },
+]
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const { token } = useApi()
@@ -58,6 +65,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // Controllo del ruolo sulle sezioni riservate.
   const ruoliAmmessi = Object.entries(ROTTE_PER_RUOLO)
     .find(([prefisso]) => to.path === prefisso || to.path.startsWith(`${prefisso}/`))?.[1]
+    ?? PERCORSI_PER_RUOLO.find(r => r.percorso.test(to.path))?.ruoli
 
   if (ruoliAmmessi && user.role && !ruoliAmmessi.includes(user.role)) {
     // Non è una disconnessione: l'utente è riconosciuto, semplicemente quella

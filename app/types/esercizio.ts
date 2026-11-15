@@ -114,3 +114,100 @@ export function urlSicuro(url: string | null | undefined): string | null {
     return null
   }
 }
+
+// ── Gestione della libreria (amministratore e collaboratore) ──
+
+export const DIFFICOLTA = ['base', 'intermedio', 'avanzato'] as const
+
+/** I campi del modulo di un esercizio, tutti testo. */
+export type ValoriEsercizio = {
+  name: string
+  muscle_group: string
+  description: string
+  primary_muscle: string
+  secondary_muscle: string
+  tertiary_muscle: string
+  exercise_type: string
+  equipment_type: string
+  equipment: string
+  difficulty_level: string
+  video_url: string
+}
+
+export function valoriDa(e: Esercizio | null): ValoriEsercizio {
+  return {
+    name: e?.name ?? '',
+    muscle_group: e?.muscle_group ?? '',
+    description: e?.description ?? '',
+    primary_muscle: e?.primary_muscle ?? '',
+    secondary_muscle: e?.secondary_muscle ?? '',
+    tertiary_muscle: e?.tertiary_muscle ?? '',
+    exercise_type: e?.exercise_type ?? '',
+    equipment_type: e?.equipment_type ?? '',
+    equipment: e?.equipment ?? '',
+    difficulty_level: e?.difficulty_level ?? '',
+    video_url: e?.video_url ?? '',
+  }
+}
+
+/**
+ * I valori che nel database sono categorie (gruppo, tipo, attrezzatura,
+ * difficoltà) si salvano in minuscolo, come quelli esistenti: "Gambe" e
+ * "gambe" diventerebbero altrimenti due gruppi nei filtri.
+ */
+const CATEGORIE: (keyof ValoriEsercizio)[] = ['muscle_group', 'exercise_type', 'equipment_type', 'difficulty_level']
+
+export type EsitoEsercizio =
+  | { ok: true, corpo: Record<string, string | null> }
+  | { ok: false, problemi: string[] }
+
+/**
+ * Valida e costruisce il corpo. In creazione i campi vuoti si omettono (la
+ * POST non accetta null); in modifica si manda solo ciò che è cambiato, e un
+ * campo svuotato diventa null.
+ *
+ * Il link al video si accetta solo se è http o https: il backend accetterebbe
+ * anche "javascript:...", che in un link verrebbe eseguito al click.
+ */
+export function corpoEsercizio(valori: ValoriEsercizio, iniziali: Esercizio | null = null): EsitoEsercizio {
+  const pulito = Object.fromEntries(Object.entries(valori).map(([k, v]) => {
+    const t = v.trim()
+    return [k, CATEGORIE.includes(k as keyof ValoriEsercizio) ? t.toLowerCase() : t]
+  })) as ValoriEsercizio
+
+  const problemi: string[] = []
+  if (!pulito.name) problemi.push('Il nome è obbligatorio.')
+  if (!pulito.muscle_group) problemi.push('Il gruppo muscolare è obbligatorio.')
+  if (pulito.video_url && !urlSicuro(pulito.video_url)) problemi.push('Il link al video deve essere un indirizzo web che inizia con https://.')
+  if (problemi.length) return { ok: false, problemi }
+
+  const corpo: Record<string, string | null> = {}
+  if (!iniziali) {
+    for (const [k, v] of Object.entries(pulito)) if (v) corpo[k] = v
+  }
+  else {
+    const prima = valoriDa(iniziali)
+    for (const [k, v] of Object.entries(pulito) as [keyof ValoriEsercizio, string][]) {
+      if (v !== prima[k].trim()) corpo[k] = v || null
+    }
+  }
+  return { ok: true, corpo }
+}
+
+/**
+ * Gli esercizi con un nome quasi uguale, senza badare a maiuscole, accenti e
+ * spazi. Il database blocca solo i nomi identici: "Panca piana" e "panca
+ * piana" passerebbero come due esercizi diversi.
+ */
+export function nomiSimili(nome: string, libreria: readonly Esercizio[], escludi?: string): Esercizio[] {
+  const n = normalizzaTesto(nome).replace(/\s+/g, ' ')
+  if (!n) return []
+  return libreria.filter(e => e.id !== escludi && normalizzaTesto(e.name).replace(/\s+/g, ' ') === n)
+}
+
+/**
+ * Il messaggio quando la cancellazione è rifiutata (409). Il backend dice
+ * sempre "è utilizzato in una o più schede", ma il blocco può venire anche dal
+ * diario di un cliente: il messaggio copre entrambi i casi.
+ */
+export const MESSAGGIO_ESERCIZIO_IN_USO = 'Questo esercizio è usato in una scheda o nel diario di qualche cliente: eliminarlo cancellerebbe quei dati, quindi non si può. Puoi modificarlo invece.'

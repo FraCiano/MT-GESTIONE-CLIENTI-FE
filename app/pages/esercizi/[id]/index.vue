@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Esercizio } from '~/types/esercizio'
-import { coloreDifficolta, etichetta, urlSicuro } from '~/types/esercizio'
+import { coloreDifficolta, etichetta, MESSAGGIO_ESERCIZIO_IN_USO, urlSicuro } from '~/types/esercizio'
 
 definePageMeta({ layout: 'app', titolo: 'Esercizio' })
 
@@ -12,6 +12,7 @@ definePageMeta({ layout: 'app', titolo: 'Esercizio' })
 const route = useRoute()
 const router = useRouter()
 const { api } = useApi()
+const user = useUserStore()
 
 const esercizio = ref<Esercizio | null>(null)
 const caricamento = ref(true)
@@ -56,6 +57,30 @@ const caratteristiche = computed(() => {
     { label: 'Attrezzo', valore: e.equipment },
   ].filter((c): c is { label: string, valore: string } => Boolean(c.valore))
 })
+
+// ── Eliminazione (amministratore e collaboratore) ───────────
+const confermaAperta = ref(false)
+const cancellazione = ref(false)
+const erroreCancellazione = ref<string | null>(null)
+
+async function elimina() {
+  cancellazione.value = true
+  erroreCancellazione.value = null
+  try {
+    await api(`/api/exercises/${encodeURIComponent(String(route.params.id))}`, { method: 'DELETE' })
+    await navigateTo('/esercizi')
+  }
+  catch (err) {
+    // 409: è usato in una scheda o nel diario di un cliente. Il messaggio del
+    // backend parla solo di schede: se ne mostra uno che copre entrambi.
+    erroreCancellazione.value = (err as { statusCode?: number }).statusCode === 409
+      ? MESSAGGIO_ESERCIZIO_IN_USO
+      : (err as Error).message
+  }
+  finally {
+    cancellazione.value = false
+  }
+}
 
 /** Solo http e https: vedi urlSicuro per il perché. */
 const video = computed(() => urlSicuro(esercizio.value?.video_url))
@@ -145,6 +170,27 @@ function tornaAllaLibreria() {
           </dl>
         </UPageCard>
       </div>
+
+      <div v-if="!user.isClient" class="flex flex-col gap-3 sm:flex-row">
+        <UButton :to="`/esercizi/${esercizio.id}/modifica`" icon="i-lucide-pencil" variant="subtle" block class="sm:w-auto">Modifica</UButton>
+        <UButton color="error" variant="subtle" icon="i-lucide-trash-2" block class="sm:w-auto" @click="confermaAperta = true">Elimina</UButton>
+      </div>
+
+      <UModal
+        v-model:open="confermaAperta"
+        title="Eliminare questo esercizio?"
+        :description="`«${esercizio.name}» sparisce dalla libreria per tutti. Se è usato in una scheda o nel diario di un cliente, l'eliminazione viene rifiutata.`"
+      >
+        <template #footer>
+          <div class="w-full space-y-3">
+            <UAlert v-if="erroreCancellazione" color="error" variant="subtle" icon="i-lucide-triangle-alert" title="Non eliminato" :description="erroreCancellazione" />
+            <div class="flex justify-end gap-2">
+              <UButton color="neutral" variant="ghost" :disabled="cancellazione" @click="confermaAperta = false; erroreCancellazione = null">Chiudi</UButton>
+              <UButton color="error" :loading="cancellazione" @click="elimina">Elimina</UButton>
+            </div>
+          </div>
+        </template>
+      </UModal>
 
       <UButton
         v-if="video"

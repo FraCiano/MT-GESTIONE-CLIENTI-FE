@@ -17,6 +17,7 @@ definePageMeta({ layout: 'app', titolo: 'Libreria esercizi' })
  * indietro dal dettaglio si ritrova la ricerca com'era.
  */
 const { api } = useApi()
+const user = useUserStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -96,10 +97,16 @@ function azzeraFiltri() {
       v-else-if="esercizi.length === 0"
       icona="i-lucide-dumbbell"
       titolo="La libreria è vuota"
-      descrizione="Non ci sono ancora esercizi. Quando il tuo trainer ne aggiungerà, li troverai qui."
-    />
+      :descrizione="user.isClient ? 'Non ci sono ancora esercizi. Quando il tuo trainer ne aggiungerà, li troverai qui.' : 'Aggiungi il primo esercizio alla libreria.'"
+    >
+      <UButton v-if="!user.isClient" to="/esercizi/nuovo" icon="i-lucide-plus">Nuovo esercizio</UButton>
+    </StatoVuoto>
 
     <template v-else>
+      <!-- La libreria la gestiscono amministratore e collaboratore. -->
+      <div v-if="!user.isClient" class="flex justify-end">
+        <UButton to="/esercizi/nuovo" icon="i-lucide-plus">Nuovo esercizio</UButton>
+      </div>
       <div class="flex flex-col gap-3 sm:flex-row">
         <UInput
           v-model="testo"
