@@ -177,6 +177,10 @@ export const useUserStore = defineStore('user', () => {
     profiloCompleto.value = null
     obiettivo.value = null
     obiettivoCaricato.value = false
+    // I clienti aperti da amministratore e collaboratore restano in una
+    // memoria condivisa: all'uscita si svuota, perché chi entra dopo nella
+    // stessa scheda del browser potrebbe non avere diritto di vederli.
+    svuotaClienti()
     await navigateTo('/login')
   }
 
