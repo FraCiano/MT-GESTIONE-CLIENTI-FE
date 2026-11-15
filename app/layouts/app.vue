@@ -63,7 +63,13 @@ const etichettaRuolo: Record<string, string> = {
 
       <template #footer>
         <div class="w-full space-y-2">
-          <div v-if="user.profile" class="flex min-w-0 items-center gap-2 px-1">
+          <!-- Nome e avatar portano al profilo: è il punto dove lo si cerca. -->
+          <NuxtLink
+            v-if="user.profile"
+            to="/profilo"
+            class="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 hover:bg-elevated focus-visible:outline-2 focus-visible:outline-primary"
+            aria-label="Il tuo profilo"
+          >
             <UAvatar :alt="user.profile.fullName" size="sm" />
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium text-highlighted">
@@ -73,7 +79,7 @@ const etichettaRuolo: Record<string, string> = {
                 {{ user.role ? etichettaRuolo[user.role] : '' }}
               </p>
             </div>
-          </div>
+          </NuxtLink>
           <UButton
             variant="ghost"
             color="neutral"

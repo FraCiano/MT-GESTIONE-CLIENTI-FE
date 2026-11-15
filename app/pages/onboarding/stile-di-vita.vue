@@ -1,14 +1,11 @@
 <script setup lang="ts">
+import { LIVELLI_ATTIVITA } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const livelli = [
-  { valore: 'SEDENTARIO', label: 'Sedentario', descrizione: 'Lavoro da scrivania, pochi passi al giorno.', icona: 'i-lucide-armchair' },
-  { valore: 'MODERATAMENTE_ATTIVO', label: 'Moderatamente attivo', descrizione: 'In piedi per buona parte della giornata.', icona: 'i-lucide-footprints' },
-  { valore: 'MOLTO_ATTIVO', label: 'Molto attivo', descrizione: 'Lavoro fisico pesante o in continuo movimento.', icona: 'i-lucide-bike' },
-]
+const livelli = LIVELLI_ATTIVITA
 
 function avanti() {
   onboarding.salvaEProsegui([

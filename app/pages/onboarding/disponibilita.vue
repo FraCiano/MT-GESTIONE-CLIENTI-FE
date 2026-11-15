@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DURATE } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
@@ -6,11 +7,7 @@ const r = onboarding.risposte
 
 const giorni = ['1', '2', '3', '4', '5', '6', '7']
 
-const durate = [
-  { valore: 'MIN_30_45', label: '30-45 minuti' },
-  { valore: 'MIN_60', label: '60 minuti' },
-  { valore: 'MIN_75_90', label: '75-90 minuti' },
-]
+const durate = DURATE
 
 function avanti() {
   onboarding.salvaEProsegui([

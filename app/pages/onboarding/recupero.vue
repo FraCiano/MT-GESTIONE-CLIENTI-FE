@@ -1,23 +1,13 @@
 <script setup lang="ts">
+import { ETICHETTE_STRESS, ORE_SONNO } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const sonno = [
-  { valore: 'MENO_6', label: 'Meno di 6 ore' },
-  { valore: 'ORE_6_7', label: '6-7 ore' },
-  { valore: 'ORE_7_8', label: '7-8 ore' },
-  { valore: 'PIU_8', label: 'Più di 8 ore' },
-]
+const sonno = ORE_SONNO
 
-const etichetteStress: Record<number, string> = {
-  1: 'Basso, mi sento rilassato',
-  2: 'Contenuto',
-  3: 'Nella media',
-  4: 'Alto',
-  5: 'Molto elevato',
-}
+const etichetteStress = ETICHETTE_STRESS
 
 // Il valore parte da 3 perché uno slider senza valore iniziale non ha
 // posizione: partire dalla media è la scelta meno tendenziosa.

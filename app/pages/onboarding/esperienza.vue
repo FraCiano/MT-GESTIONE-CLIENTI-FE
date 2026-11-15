@@ -1,14 +1,11 @@
 <script setup lang="ts">
+import { ESPERIENZE } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const opzioni = [
-  { valore: 'PRINCIPIANTE', label: 'Principiante', descrizione: 'Meno di 6 mesi di allenamento costante, o mai allenato.', icona: 'i-lucide-sprout' },
-  { valore: 'INTERMEDIO', label: 'Intermedio', descrizione: 'Da 6 mesi a 2 anni di allenamento costante.', icona: 'i-lucide-trending-up' },
-  { valore: 'AVANZATO', label: 'Avanzato', descrizione: 'Oltre 2 anni di allenamento costante, con tecnica consolidata.', icona: 'i-lucide-award' },
-]
+const opzioni = ESPERIENZE
 
 function avanti() {
   onboarding.salvaEProsegui([

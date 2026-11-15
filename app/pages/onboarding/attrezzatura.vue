@@ -1,16 +1,13 @@
 <script setup lang="ts">
+import { ATTREZZI, LUOGHI } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const luoghi = [
-  { valore: 'PALESTRA', label: 'Palestra commerciale', descrizione: 'Hai accesso a macchinari e pesi liberi.', icona: 'i-lucide-building-2' },
-  { valore: 'HOME_GYM', label: 'Home gym', descrizione: 'Ti alleni a casa con attrezzatura tua.', icona: 'i-lucide-house' },
-  { valore: 'CORPO_LIBERO', label: 'A corpo libero o al parco', descrizione: 'Poca o nessuna attrezzatura.', icona: 'i-lucide-trees' },
-]
+const luoghi = LUOGHI
 
-const attrezzi = ['Manubri', 'Bilanciere e ghisa', 'Panchetta', 'Elastici o kettlebell', 'Sbarra per trazioni']
+const attrezzi = ATTREZZI
 
 // La domanda sull'attrezzatura ha senso solo se non ci si allena in palestra:
 // lì c'è tutto, chiederlo sarebbe una domanda inutile.

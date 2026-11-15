@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { ZONE_INFORTUNIO } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const zone = ['Schiena e lombare', 'Ginocchia', 'Spalle', 'Cervicale', 'Anche', 'Caviglie']
+const zone = ZONE_INFORTUNIO
 
 // Come per l'attrezzatura, la selezione multipla viene salvata come elenco
 // separato da virgole: il backend memorizza il campo come testo unico.

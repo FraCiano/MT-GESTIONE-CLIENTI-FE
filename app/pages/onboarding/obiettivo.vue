@@ -1,16 +1,11 @@
 <script setup lang="ts">
+import { OBIETTIVI } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const opzioni = [
-  { valore: 'MASSA', label: 'Aumento massa muscolare', icona: 'i-lucide-dumbbell' },
-  { valore: 'DIMAGRIMENTO', label: 'Perdita di peso e definizione', icona: 'i-lucide-flame' },
-  { valore: 'RICOMPOSIZIONE', label: 'Ricomposizione corporea', icona: 'i-lucide-zap' },
-  { valore: 'SALUTE', label: 'Salute, postura ed energia', icona: 'i-lucide-heart-pulse' },
-  { valore: 'PERFORMANCE', label: 'Preparazione atletica e performance', icona: 'i-lucide-trophy' },
-]
+const opzioni = OBIETTIVI
 
 function avanti() {
   onboarding.salvaEProsegui([
