@@ -72,7 +72,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     // pagina non gli compete. Rimandarlo al login sarebbe fuorviante.
     return abortNavigation({
       statusCode: 403,
-      message: 'Questa sezione non e\' accessibile con il tuo ruolo.',
+      message: 'Questa sezione non è accessibile con il tuo ruolo.',
     })
   }
 })
