@@ -10,7 +10,7 @@ import { dividi, etichettaTipo, iconaTipo, ora, quandoRelativo } from '~/types/a
 import { etichettaPasto, iconaPasto, intero, ordinaPiano, pianoAttivo, prossimoPasto, totali } from '~/types/nutrizione'
 import { coloreVariazione, numeroIt, variazioneIt } from '~/types/misurazione'
 import { ordinaVoci, riassuntoVoce } from '~/types/diario'
-import { allenamentoInPresenza, giornoFra, saluto } from '~/types/home'
+import { allenamentoInPresenza, giornoFra, saluto, stessoGiorno } from '~/types/home'
 
 definePageMeta({ layout: 'app', titolo: 'Home' })
 
@@ -63,13 +63,27 @@ function caricaTutto() {
   })
 }
 
+// ── Gestione: agenda e clienti ──────────────────────────────
+const agenda = useAgenda()
+
 onMounted(() => {
   if (user.isClient) {
     user.verificaProfiloCompleto()
     user.caricaObiettivo()
     caricaTutto()
   }
+  else {
+    agenda.carica()
+  }
 })
+
+/** Gli appuntamenti di oggi non ancora finiti; se non ce ne sono, il prossimo. */
+const agendaOggi = computed(() => {
+  const { inProgramma } = dividi(agenda.appuntamenti.value, adesso.value)
+  const oggi = inProgramma.filter(a => stessoGiorno(new Date(a.scheduled_at), adesso.value))
+  return { oggi, prossimo: oggi.length ? null : inProgramma[0] ?? null }
+})
+const senzaCollaboratore = computed(() => agenda.righeClienti.value.filter(c => !c.collaborator_id))
 
 // Il richiamo all'onboarding riguarda solo il cliente: il criterio è
 // l'altezza, che un amministratore non ha.
@@ -274,7 +288,42 @@ const scorciatoieGestione = [
     </template>
 
     <!-- ═══ Amministratore e collaboratore ═══ -->
-    <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <template v-else>
+      <StatoCaricamento v-if="agenda.caricamento.value" :righe="2" />
+      <StatoErrore v-else-if="agenda.errore.value" :messaggio="agenda.errore.value" @riprova="agenda.carica" />
+      <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <UPageCard to="/agenda" class="transition-colors hover:border-primary/50 lg:col-span-2">
+          <div class="space-y-2">
+            <p class="flex items-center gap-2 text-sm font-medium text-muted"><UIcon name="i-lucide-calendar-days" class="size-4 text-primary" /> Oggi in agenda</p>
+            <ul v-if="agendaOggi.oggi.length" class="divide-y divide-default">
+              <li v-for="a in agendaOggi.oggi" :key="a.id" class="flex items-center gap-3 py-1.5">
+                <span class="w-12 shrink-0 font-semibold text-highlighted">{{ ora(a.scheduled_at) }}</span>
+                <span class="min-w-0 flex-1 truncate">{{ agenda.nomi.value.get(a.client_id) ?? 'Cliente' }}</span>
+                <span class="shrink-0 text-sm text-muted">{{ etichettaTipo(a) }}</span>
+              </li>
+            </ul>
+            <template v-else>
+              <p class="text-sm text-muted">Nessun appuntamento oggi.</p>
+              <p v-if="agendaOggi.prossimo" class="text-sm">
+                Il prossimo: <span class="font-medium text-highlighted">{{ agenda.nomi.value.get(agendaOggi.prossimo.client_id) ?? 'Cliente' }}</span>,
+                {{ quandoRelativo(agendaOggi.prossimo, adesso).toLowerCase() }}
+              </p>
+            </template>
+          </div>
+        </UPageCard>
+        <UPageCard to="/clienti" class="transition-colors hover:border-primary/50">
+          <div class="space-y-1.5">
+            <p class="flex items-center gap-2 text-sm font-medium text-muted"><UIcon name="i-lucide-users" class="size-4 text-primary" /> {{ user.isAdmin ? 'Clienti' : 'I tuoi clienti' }}</p>
+            <p class="text-2xl font-semibold text-highlighted">{{ agenda.righeClienti.value.length }}</p>
+            <p v-if="user.isAdmin && senzaCollaboratore.length" class="text-sm text-warning">
+              {{ senzaCollaboratore.length }} senza collaboratore
+            </p>
+          </div>
+        </UPageCard>
+      </div>
+    </template>
+
+    <div v-if="!user.isClient" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <UPageCard v-for="s in scorciatoieGestione" :key="s.to" :to="s.to" class="transition-colors hover:border-primary/50">
         <div class="flex items-start gap-3">
           <UIcon :name="s.icona" class="mt-0.5 size-6 shrink-0 text-primary" />

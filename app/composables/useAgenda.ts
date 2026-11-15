@@ -1,5 +1,5 @@
 import type { Appuntamento } from '~/types/appuntamento'
-import type { PaginaUtenti } from '~/types/cliente'
+import type { ClienteRiga, PaginaUtenti } from '~/types/cliente'
 import { nomeCompleto } from '~/types/cliente'
 
 /**
@@ -14,6 +14,8 @@ export function useAgenda() {
 
   const appuntamenti = ref<Appuntamento[]>([])
   const clienti = ref<{ id: string, nome: string }[]>([])
+  /** Le righe complete dei clienti (stato, collaboratore), per la home di gestione. */
+  const righeClienti = ref<ClienteRiga[]>([])
   const caricamento = ref(true)
   const errore = ref<string | null>(null)
 
@@ -24,6 +26,7 @@ export function useAgenda() {
     errore.value = null
     try {
       const r = await api<PaginaUtenti>('/api/users?role=CLIENTE&pageSize=100')
+      righeClienti.value = r.users
       clienti.value = r.users.map(c => ({ id: c.id, nome: nomeCompleto(c) }))
         .sort((a, b) => a.nome.localeCompare(b.nome, 'it'))
       if (user.isAdmin) {
@@ -39,5 +42,5 @@ export function useAgenda() {
     finally { caricamento.value = false }
   }
 
-  return { appuntamenti, clienti, nomi, caricamento, errore, carica }
+  return { appuntamenti, clienti, righeClienti, nomi, caricamento, errore, carica }
 }
