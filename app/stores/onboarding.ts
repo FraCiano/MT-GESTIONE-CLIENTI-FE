@@ -79,12 +79,13 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   const risposte = reactive<Risposte>({ ...RISPOSTE_INIZIALI })
   const salvataggio = ref(false)
 
-  // Il backend non espone ancora gli endpoint di scrittura del profilo.
-  // Quando succede lo segnaliamo una volta sola, senza bloccare il percorso:
-  // le risposte restano in memoria e verranno inviate quando saranno pronti.
-  const backendNonPronto = ref(false)
+  // L'ultimo salvataggio rifiutato dal backend, con il motivo. Finché c'è,
+  // si resta sulla schermata: andare avanti farebbe perdere i dati in
+  // silenzio. Sparisce al tentativo successivo o cambiando schermata.
+  const erroreSalvataggio = ref<string | null>(null)
 
   const route = useRoute()
+  watch(() => route.path, () => { erroreSalvataggio.value = null })
 
   const indiceCorrente = computed(() =>
     PASSI.findIndex(p => p.path === route.path))
@@ -132,19 +133,21 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   }
 
   /**
-   * Salva un passo e passa al successivo.
-   * Se il backend non è ancora pronto lo segnala ma non blocca: i dati
-   * restano nello store e il percorso prosegue.
+   * Salva un passo e passa al successivo. Se il backend rifiuta, si resta
+   * sulla schermata con il motivo in vista: i dati sono ancora nei campi e
+   * basta correggere e riprovare.
    */
   async function salvaEProsegui(salvataggi: Array<() => Promise<void>>) {
     salvataggio.value = true
+    erroreSalvataggio.value = null
     try {
       for (const salva of salvataggi) {
         await salva()
       }
     }
-    catch {
-      backendNonPronto.value = true
+    catch (err) {
+      erroreSalvataggio.value = (err as Error).message || 'Salvataggio non riuscito. Riprova.'
+      return
     }
     finally {
       salvataggio.value = false
@@ -165,7 +168,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
   }
 
   return {
-    risposte, salvataggio, backendNonPronto,
+    risposte, salvataggio, erroreSalvataggio,
     numeroPasso, totalePassi, percentuale,
     passoPrecedente, passoSuccessivo,
     salvaProfilo, salvaAllenamento, salvaEProsegui, salta,

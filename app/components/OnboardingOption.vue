@@ -12,8 +12,11 @@ const emit = defineEmits<{ seleziona: [] }>()
 </script>
 
 <template>
+  <!-- aria-pressed dice ai lettori di schermo quale opzione è scelta:
+       senza, l'unico segnale sarebbe il colore del bordo. -->
   <button
     type="button"
+    :aria-pressed="selezionata"
     class="w-full rounded-lg border p-4 text-left transition-colors"
     :class="selezionata
       ? 'border-primary bg-primary/10 ring-1 ring-primary'

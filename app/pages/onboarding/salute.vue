@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { ZONE_INFORTUNIO } from '~/types/profilo'
+import { elencoDaTesto, ZONE_INFORTUNIO } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
 const r = onboarding.risposte
 
-const zone = ZONE_INFORTUNIO
-
 // Come per l'attrezzatura, la selezione multipla viene salvata come elenco
 // separato da virgole: il backend memorizza il campo come testo unico.
-const zoneSelezionate = ref<string[]>([])
+// Si riparte dalle risposte già date, così tornando indietro non si perdono.
+const zoneSelezionate = ref<string[]>(elencoDaTesto(r.injury_areas))
 watch(zoneSelezionate, v => { r.injury_areas = v.join(', ') })
 
 function avanti() {
@@ -43,15 +42,14 @@ function avanti() {
       <div v-if="r.has_injuries" class="space-y-4">
         <div class="space-y-3">
           <p class="text-sm font-medium text-highlighted">Quali zone?</p>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <UCheckbox
-              v-for="z in zone"
-              :key="z"
-              v-model="zoneSelezionate"
-              :value="z"
-              :label="z"
-            />
-          </div>
+          <!-- UCheckboxGroup, non tanti UCheckbox: UCheckbox gestisce un solo
+               vero/falso e con un elenco nel v-model si rompe. La griglia va
+               sul fieldset interno, non sul contenitore esterno. -->
+          <UCheckboxGroup
+            v-model="zoneSelezionate"
+            :items="ZONE_INFORTUNIO"
+            :ui="{ fieldset: 'grid grid-cols-1 gap-2 sm:grid-cols-2' }"
+          />
         </div>
 
         <UFormField label="Vuoi aggiungere qualche dettaglio?">

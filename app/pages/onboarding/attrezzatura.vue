@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ATTREZZI, LUOGHI } from '~/types/profilo'
+import { ATTREZZI, elencoDaTesto, LUOGHI } from '~/types/profilo'
 definePageMeta({ layout: 'onboarding' })
 
 const onboarding = useOnboardingStore()
@@ -7,16 +7,15 @@ const r = onboarding.risposte
 
 const luoghi = LUOGHI
 
-const attrezzi = ATTREZZI
-
 // La domanda sull'attrezzatura ha senso solo se non ci si allena in palestra:
 // lì c'è tutto, chiederlo sarebbe una domanda inutile.
 const chiediAttrezzatura = computed(() =>
   r.training_place === 'HOME_GYM' || r.training_place === 'CORPO_LIBERO')
 
 // La selezione multipla viene conservata come elenco separato da virgole:
-// il backend memorizza il campo come testo unico.
-const selezionati = ref<string[]>([])
+// il backend memorizza il campo come testo unico. Si riparte dalle risposte
+// già date, così tornando indietro non si perdono.
+const selezionati = ref<string[]>(elencoDaTesto(r.equipment))
 watch(selezionati, v => { r.equipment = v.join(', ') })
 
 function avanti() {
@@ -55,15 +54,13 @@ function avanti() {
         <p class="text-sm text-muted">
           Puoi selezionarne più di una. Se non hai nulla, lascia tutto vuoto.
         </p>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <UCheckbox
-            v-for="a in attrezzi"
-            :key="a"
-            v-model="selezionati"
-            :value="a"
-            :label="a"
-          />
-        </div>
+        <!-- Un solo UCheckboxGroup: UCheckbox gestisce un vero/falso e con un
+             elenco nel v-model si rompe. Griglia sul fieldset interno. -->
+        <UCheckboxGroup
+          v-model="selezionati"
+          :items="ATTREZZI"
+          :ui="{ fieldset: 'grid grid-cols-1 gap-2 sm:grid-cols-2' }"
+        />
       </div>
     </div>
   </OnboardingCard>

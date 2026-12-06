@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CAMPI_MISURA, misureValorizzate } from '~/types/misurazione'
+import { CAMPI_MISURA, misureValorizzate, numeroOppureNiente, verificaLimiti } from '~/types/misurazione'
 
 definePageMeta({ layout: 'onboarding' })
 
@@ -11,7 +11,28 @@ const r = onboarding.risposte
 // anagrafico e sta in mt_users, il peso è una misurazione nel tempo e sta in
 // mt_physical_checks insieme alle circonferenze.
 
+// Gli stessi controlli di plausibilità del modulo delle misurazioni, più
+// l'altezza: un valore sbagliato riceve una spiegazione chiara invece di un
+// rifiuto tecnico del backend.
+const problemi = ref<string[]>([])
+watch(r, () => { problemi.value = [] })
+
+function controlla(): string[] {
+  const p = verificaLimiti(misureValorizzate({
+    weight: r.weight, chest: r.chest, waist: r.waist, hips: r.hips,
+    left_arm_cm: r.left_arm_cm, right_arm_cm: r.right_arm_cm,
+    left_thigh_cm: r.left_thigh_cm, right_thigh_cm: r.right_thigh_cm,
+  }))
+  const h = numeroOppureNiente(r.height)
+  if (h !== undefined && (h < 100 || h > 250)) {
+    p.unshift(`Altezza: ${h} cm non sembra un valore plausibile (attesa fra 100 e 250 cm).`)
+  }
+  return p
+}
+
 function avanti() {
+  problemi.value = controlla()
+  if (problemi.value.length) return
   onboarding.salvaEProsegui([
     () => onboarding.salvaProfilo({ height: r.height }),
     async () => {
@@ -64,6 +85,7 @@ function avanti() {
           <UInput
             v-model="r[m.chiave]"
             type="number"
+            step="0.1"
             :placeholder="m.segnaposto"
             class="w-full"
           >
@@ -73,6 +95,20 @@ function avanti() {
           </UInput>
         </UFormField>
       </div>
+
+      <UAlert
+        v-if="problemi.length"
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        :title="problemi.length === 1 ? 'Controlla questo punto' : 'Controlla questi punti'"
+      >
+        <template #description>
+          <ul class="list-inside list-disc space-y-1">
+            <li v-for="p in problemi" :key="p">{{ p }}</li>
+          </ul>
+        </template>
+      </UAlert>
     </div>
   </OnboardingCard>
 </template>

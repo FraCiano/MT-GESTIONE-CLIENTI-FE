@@ -2,7 +2,13 @@
 // Cornice di una singola schermata: titolo, sottotitolo, contenuto e i due
 // pulsanti di navigazione. Tenerla in un componente evita di ripetere la
 // stessa struttura in nove pagine.
-defineProps<{
+//
+// I default espliciti sono indispensabili. Per Vue una proprietà booleana
+// NON passata vale false, non undefined (è il "boolean casting", la stessa
+// regola per cui <button disabled> significa disabilitato). Senza default
+// le schermate che non passano avanti-abilitato (misure, salute) avevano
+// "Avanti" sempre bloccato, e "Salta" spariva da tutte.
+withDefaults(defineProps<{
   titolo: string
   descrizione?: string
   icona?: string
@@ -10,11 +16,29 @@ defineProps<{
   avantiAbilitato?: boolean
   /** Nasconde il pulsante "Salta" dove la risposta è obbligatoria. */
   saltabile?: boolean
-}>()
+}>(), { avantiAbilitato: true, saltabile: true })
 
 const emit = defineEmits<{ avanti: [] }>()
 
 const onboarding = useOnboardingStore()
+
+// Quando il backend rifiuta, l'avviso compare sopra i pulsanti e spinge giù
+// il resto: al telefono finirebbe sotto la barra di avanzamento fissa. Lo si
+// porta al centro dello schermo appena compare.
+const avvisoErrore = ref<{ $el: HTMLElement } | null>(null)
+watch(() => onboarding.erroreSalvataggio, async (errore) => {
+  if (!errore) return
+  await nextTick()
+  avvisoErrore.value?.$el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+})
+
+// I messaggi del backend non sempre finiscono col punto: senza, la frase
+// successiva si attaccherebbe ("positivo Correggi…").
+const descrizioneErrore = computed(() => {
+  const m = (onboarding.erroreSalvataggio ?? '').trim()
+  const chiuso = /[.!?]$/.test(m) ? m : `${m}.`
+  return `${chiuso} Correggi e premi di nuovo Avanti, oppure salta questo passo.`
+})
 </script>
 
 <template>
@@ -32,6 +56,21 @@ const onboarding = useOnboardingStore()
 
       <slot />
 
+      <!-- Il rifiuto del backend sta subito sopra i pulsanti: al telefono chi
+           ha appena premuto Avanti è qui in fondo, e un avviso in cima alla
+           pagina non lo vedrebbe. role="alert" lo fa annunciare ai lettori
+           di schermo appena compare. -->
+      <UAlert
+        v-if="onboarding.erroreSalvataggio"
+        ref="avvisoErrore"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-triangle-alert"
+        title="Non siamo riusciti a salvare"
+        :description="descrizioneErrore"
+        role="alert"
+      />
+
       <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
         <UButton
           v-if="onboarding.passoPrecedente"
@@ -46,7 +85,7 @@ const onboarding = useOnboardingStore()
 
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
           <UButton
-            v-if="saltabile !== false"
+            v-if="saltabile"
             variant="ghost"
             color="neutral"
             :disabled="onboarding.salvataggio"
@@ -58,7 +97,7 @@ const onboarding = useOnboardingStore()
             size="lg"
             trailing-icon="i-lucide-arrow-right"
             :loading="onboarding.salvataggio"
-            :disabled="avantiAbilitato === false"
+            :disabled="!avantiAbilitato"
             @click="emit('avanti')"
           >
             Avanti

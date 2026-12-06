@@ -96,7 +96,7 @@ async function salva() {
       </div>
 
       <UFormField v-if="chiediAttrezzi" label="Attrezzatura disponibile">
-        <UCheckboxGroup v-model="attrezzi" :items="ATTREZZI" class="grid grid-cols-1 gap-2 sm:grid-cols-2" />
+        <UCheckboxGroup v-model="attrezzi" :items="ATTREZZI" :ui="{ fieldset: 'grid grid-cols-1 gap-2 sm:grid-cols-2' }" />
       </UFormField>
 
       <UFormField label="Lavoro o occupazione">
@@ -110,7 +110,7 @@ async function salva() {
       <USwitch v-model="valori.has_injuries" label="Ho infortuni o dolori ricorrenti" />
       <template v-if="valori.has_injuries">
         <UFormField label="Zone interessate">
-          <UCheckboxGroup v-model="zone" :items="ZONE_INFORTUNIO" class="grid grid-cols-1 gap-2 sm:grid-cols-2" />
+          <UCheckboxGroup v-model="zone" :items="ZONE_INFORTUNIO" :ui="{ fieldset: 'grid grid-cols-1 gap-2 sm:grid-cols-2' }" />
         </UFormField>
         <UFormField label="Dettagli" help="Facoltativo: cosa è successo, cosa evitare.">
           <UTextarea v-model="valori.injury_notes" :rows="2" class="w-full" />

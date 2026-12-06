@@ -21,16 +21,6 @@ const onboarding = useOnboardingStore()
          coprirebbe il contenuto sugli schermi bassi. -->
     <main class="flex-1 px-4 pb-28">
       <div class="mx-auto w-full max-w-xl">
-        <UAlert
-          v-if="onboarding.backendNonPronto"
-          class="mb-4"
-          color="warning"
-          variant="subtle"
-          icon="i-lucide-cloud-off"
-          title="Salvataggio non ancora disponibile"
-          description="Il backend non espone ancora gli endpoint del profilo. Le risposte restano in memoria e il percorso prosegue normalmente."
-        />
-
         <slot />
       </div>
     </main>
